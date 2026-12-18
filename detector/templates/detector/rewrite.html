@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text Rewriter | DocuMind AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: white;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #a78bfa;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aab2c5;
+            margin-bottom: 35px;
+        }
+
+        .panel {
+            background: #171e32;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid #303a55;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #46516e;
+            background: #0b1020;
+            color: white;
+            font-size: 15px;
+            resize: vertical;
+            line-height: 1.6;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #9270ff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            background: linear-gradient(100deg, #7954e8, #477ff0);
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .copy-btn {
+            background: #159b83;
+        }
+
+        .result {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+            color: #d5dced;
+            background: #0b1020;
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid #303a55;
+            min-height: 100px;
+        }
+
+        .error {
+            background: #44202b;
+            color: #ffb4c0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #123d35;
+            color: #7ee7c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 18px;
+            color: #b8a4ff;
+            font-size: 14px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #414b6a;
+            border-top: 3px solid #a78bfa;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #b8a4ff;
+            text-decoration: none;
+        }
+
+        .back:hover {
+            color: white;
+        }
+
+        .word-count {
+            color: #929db7;
+            font-size: 13px;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .section-heading {
+            color: #a78bfa;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 12px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/" class="back">← Back to Dashboard</a>
+
+    <h1>DocuMind AI Text Rewriter</h1>
+
+    <p class="subtitle">
+        Rewrite your text using Gemini Artificial Intelligence.
+        Improve clarity, readability and sentence structure.
+    </p>
+
+    {% if error %}
+        <div class="error">
+            <strong>Rewriting Error:</strong>
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- ORIGINAL TEXT INPUT -->
+
+    <div class="panel">
+
+        <h3 class="section-heading">Enter Your Text</h3>
+
+        <form
+            method="POST"
+            action="{% url 'rewrite' %}"
+            id="rewriteForm"
+        >
+
+            {% csrf_token %}
+
+            <label for="original_text">
+                Original Text
+            </label>
+
+            <textarea
+                id="original_text"
+                name="original_text"
+                placeholder="Paste or type your text here..."
+                required
+            >{{ original_text }}</textarea>
+
+            <div class="word-count">
+                Words: <span id="wordCount">0</span>
+            </div>
+
+            <div class="button-group">
+
+                <button type="submit" id="rewriteButton">
+                    ✨ Rewrite Text with Gemini AI
+                </button>
+
+            </div>
+
+            <div class="loading" id="loadingIndicator">
+
+                <div class="spinner"></div>
+
+                <span>
+                    Gemini AI is rewriting your text.
+                    Please wait...
+                </span>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- REWRITTEN RESULT -->
+
+    {% if rewritten_text %}
+
+    <div class="panel">
+
+        <h3 class="section-heading">
+            AI Rewritten Result
+        </h3>
+
+        <div class="result" id="rewrittenResult">{{ rewritten_text }}</div>
+
+        <div class="button-group">
+
+            <button
+                type="button"
+                class="copy-btn"
+                onclick="copyText()"
+            >
+                📋 Copy Rewritten Text
+            </button>
+
+        </div>
+
+        <div class="success" id="copySuccess">
+            Rewritten text copied successfully!
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+
+    const originalText = document.getElementById("original_text");
+    const wordCount = document.getElementById("wordCount");
+
+    // =====================================
+    // WORD COUNTER
+    // =====================================
+
+    function updateWordCount() {
+
+        const text = originalText.value.trim();
+
+        if (text.length === 0) {
+            wordCount.textContent = 0;
+            return;
+        }
+
+        wordCount.textContent = text.split(/\s+/).length;
+    }
+
+    originalText.addEventListener("input", updateWordCount);
+
+    updateWordCount();
+
+
+    // =====================================
+    // REWRITING LOADING INDICATOR
+    // =====================================
+
+    const rewriteForm = document.getElementById("rewriteForm");
+    const rewriteButton = document.getElementById("rewriteButton");
+    const loadingIndicator = document.getElementById("loadingIndicator");
+
+    rewriteForm.addEventListener("submit", function(event) {
+
+        if (!originalText.value.trim()) {
+            event.preventDefault();
+            alert("Please enter some text first.");
+            return;
+        }
+
+        rewriteButton.disabled = true;
+        rewriteButton.textContent = "Rewriting...";
+        loadingIndicator.style.display = "flex";
+
+    });
+
+
+    // =====================================
+    // COPY REWRITTEN TEXT
+    // =====================================
+
+    async function copyText() {
+
+        const result = document.getElementById("rewrittenResult");
+
+        if (!result) {
+            return;
+        }
+
+        const text = result.innerText;
+        const successMessage = document.getElementById("copySuccess");
+
+        try {
+
+            if (navigator.clipboard && window.isSecureContext) {
+
+                await navigator.clipboard.writeText(text);
+
+            } else {
+
+                const temporaryTextArea = document.createElement("textarea");
+
+                temporaryTextArea.value = text;
+                document.body.appendChild(temporaryTextArea);
+
+                temporaryTextArea.select();
+                document.execCommand("copy");
+
+                temporaryTextArea.remove();
+
+            }
+
+            successMessage.style.display = "block";
+
+        } catch (error) {
+
+            alert("Unable to copy text. Please select and copy it manually.");
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>

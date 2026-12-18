@@ -1,0 +1,981 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DocuMind AI | Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --purple: #9270ff;
+    --blue: #42c8ff;
+    --panel: #141b30;
+    --muted: #9ba8c5;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #090d1b;
+    color: #fff;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: #10172a;
+    border-right: 1px solid #29324a;
+    padding: 30px 20px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 45px;
+}
+
+.logo span { color: var(--purple); }
+
+.nav-title {
+    color: #73809d;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: 25px 10px 12px;
+}
+
+.nav a {
+    display: block;
+    text-decoration: none;
+    color: #aab5ce;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    transition: .3s;
+}
+
+.nav a:hover,
+.nav a.active {
+    color: white;
+    background: linear-gradient(100deg, #7654db, #493a91);
+}
+
+.main {
+    margin-left: 245px;
+    padding: 35px;
+    max-width: 1500px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 15px;
+}
+
+.topbar h1 { font-size: 27px; }
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.status {
+    color: #65e5b2;
+    background: #12352f;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.welcome {
+    background: linear-gradient(115deg, #252052, #182b4a, #12334b);
+    border: 1px solid #3d4777;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 28px;
+}
+
+.welcome h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: #c1c9e2;
+    line-height: 1.7;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card,
+.panel {
+    background: var(--panel);
+    border: 1px solid #293550;
+    border-radius: 16px;
+    padding: 23px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    font-size: 29px;
+    margin-top: 12px;
+    color: #bba8ff;
+}
+
+.upload-layout {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.panel h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.panel-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+.drop-area {
+    display: block;
+    border: 2px dashed #59628c;
+    background: #10182b;
+    padding: 30px 15px;
+    border-radius: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.drop-area:hover {
+    border-color: var(--purple);
+    background: #191c38;
+}
+
+.upload-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.drop-area h4 { margin-bottom: 9px; }
+
+.drop-area p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.file-input { display: none; }
+
+.file-name {
+    color: #a995ff;
+    margin-top: 15px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.upload-btn {
+    width: 100%;
+    border: none;
+    background: linear-gradient(100deg, #7955e7, #4d8cf4);
+    padding: 14px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    margin-top: 18px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.upload-btn:hover { opacity: .85; }
+
+.upload-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.speedometer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+}
+
+.gauge {
+    width: 260px;
+    max-width: 100%;
+    position: relative;
+}
+
+.gauge svg {
+    width: 100%;
+    overflow: visible;
+}
+
+.gauge-track {
+    fill: none;
+    stroke: #303b59;
+    stroke-width: 15;
+    stroke-linecap: round;
+}
+
+.gauge-progress {
+    fill: none;
+    stroke: url(#gaugeGradient);
+    stroke-width: 15;
+    stroke-linecap: round;
+    stroke-dasharray: 314;
+    stroke-dashoffset: 314;
+}
+
+.needle {
+    position: absolute;
+    width: 4px;
+    height: 83px;
+    background: #ff668f;
+    left: 50%;
+    bottom: 37px;
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(-90deg);
+    border-radius: 10px;
+}
+
+.needle::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: white;
+    border-radius: 50%;
+    left: -5.5px;
+    bottom: -7px;
+}
+
+.gauge-number {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    text-align: center;
+    font-size: 37px;
+    font-weight: 800;
+}
+
+.gauge-number span { color: #9c85ff; }
+
+.gauge-label {
+    color: var(--muted);
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.progress-status {
+    margin-top: 15px;
+    color: #b6c5e3;
+    font-size: 13px;
+    text-align: center;
+}
+
+.alert {
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    background: #48242e;
+    color: #ffbdc8;
+    overflow-wrap: anywhere;
+}
+
+.results {
+    margin-bottom: 25px;
+    scroll-margin-top: 25px;
+}
+
+.result-card {
+    background: #10182b;
+    border: 1px solid #2c3854;
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 12px;
+}
+
+.similarity-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.similarity-info strong { overflow-wrap: anywhere; }
+
+.similarity-value {
+    color: #a995ff;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.progress-bar {
+    height: 8px;
+    border-radius: 20px;
+    background: #303b59;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7955e7, #42c8ff);
+    border-radius: 20px;
+}
+
+.notice {
+    color: #b8c5df;
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.7;
+}
+
+.source-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: #42c8ff;
+    text-decoration: none;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.source-link:hover { text-decoration: underline; }
+
+.download-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    margin: 12px 8px 12px 0;
+    border-radius: 9px;
+    background: linear-gradient(100deg, #7955e7, #4d8cf4);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.download-btn:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+.match-box {
+    background: #1b2540;
+    border-left: 3px solid #9270ff;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 7px;
+}
+
+.match-heading {
+    color: #a995ff;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.match-text {
+    color: #c5cee3;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.match-text mark {
+    background: #ffe08a;
+    color: #182033;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.match-source {
+    color: #9ba8c5;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 9px;
+    overflow-wrap: anywhere;
+}
+
+.document-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #2a354e;
+}
+
+.document-item:last-child { border-bottom: none; }
+
+.document-name { overflow-wrap: anywhere; }
+
+.document-date {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px 5px;
+    font-size: 13px;
+}
+
+@media(max-width: 950px) {
+    .sidebar { width: 190px; }
+    .main { margin-left: 190px; padding: 22px; }
+    .upload-layout { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 17px;
+    }
+
+    .logo { margin-bottom: 15px; }
+    .nav-title { display: none; }
+
+    .nav {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .nav a {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .stats { grid-template-columns: 1fr; }
+    .topbar h1 { font-size: 21px; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">Docu<span>Mind</span> AI.</div>
+
+    <div class="nav-title">MAIN MENU</div>
+
+    <nav class="nav">
+        <a href="/" class="active">⌂ Dashboard</a>
+        <a href="#upload">⇧ Upload Document</a>
+        <a href="#plagiarism-results">◈ Plagiarism Results</a>
+        <a href="#documents">▤ My Documents</a>
+        <a href="/rewrite/">✦ AI Rewriter</a>
+    </nav>
+
+    <div class="nav-title">AI WORKSPACE</div>
+
+    <p style="color:#8996b5;font-size:12px;padding:10px;line-height:1.7;">
+        Intelligent document analysis powered by Gemini AI.
+    </p>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1>Dashboard Overview</h1>
+        <p>Welcome to your intelligent document workspace.</p>
+    </div>
+    <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<section class="welcome">
+    <h2>Welcome to DocuMind AI 👋</h2>
+    <p>
+        Upload your academic documents, analyze similarity,
+        and improve your writing with artificial intelligence.
+    </p>
+</section>
+
+<section class="stats">
+    <div class="stat-card">
+        <p>Total Uploaded Documents</p>
+        <h2>{{ documents|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>AI Writing Assistant</p>
+        <h2>Gemini AI</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Supported Formats</p>
+        <h2>PDF / DOCX / PPTX</h2>
+    </div>
+</section>
+
+{% if error %}
+<div class="alert">{{ error }}</div>
+{% endif %}
+
+<section class="upload-layout" id="upload">
+
+<div class="panel">
+    <h3>Upload Your Document</h3>
+
+    <p class="panel-subtitle">
+        Select a PDF, DOCX or PPTX document to begin AI analysis.
+    </p>
+
+    <form id="uploadForm" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label class="drop-area" for="documentInput">
+            <div class="upload-icon">📁</div>
+            <h4>Choose your document</h4>
+            <p>Click here to browse PDF, DOCX or PPTX files</p>
+            <p class="file-name" id="fileName">No file selected</p>
+        </label>
+
+        <input
+            type="file"
+            class="file-input"
+            id="documentInput"
+            name="document"
+            accept=".pdf,.docx,.pptx"
+            required
+        >
+
+        <button type="submit" class="upload-btn" id="uploadButton">
+            Upload & Analyze Document
+        </button>
+    </form>
+</div>
+
+<div class="panel speedometer">
+    <h3>Upload Speedometer</h3>
+
+    <p class="panel-subtitle">Live document upload progress</p>
+
+    <div class="gauge">
+        <svg viewBox="0 0 240 145">
+            <defs>
+                <linearGradient id="gaugeGradient"
+                    x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#9270ff"/>
+                    <stop offset="100%" stop-color="#42c8ff"/>
+                </linearGradient>
+            </defs>
+
+            <path class="gauge-track"
+                d="M 30 120 A 90 90 0 0 1 210 120"/>
+
+            <path class="gauge-progress"
+                id="gaugeProgress"
+                d="M 30 120 A 90 90 0 0 1 210 120"/>
+
+            <text x="20" y="139" fill="#9ba8c5" font-size="10">0%</text>
+            <text x="194" y="139" fill="#9ba8c5" font-size="10">100%</text>
+        </svg>
+
+        <div class="needle" id="needle"></div>
+
+        <div class="gauge-number">
+            <span id="progressNumber">0</span>%
+        </div>
+    </div>
+
+    <div class="gauge-label">UPLOAD COMPLETION</div>
+
+    <div class="progress-status" id="progressStatus">
+        Waiting for document...
+    </div>
+</div>
+
+</section>
+
+{% if uploaded_document %}
+
+<section class="panel results" id="plagiarism-results">
+
+<h3>Online Plagiarism Analysis</h3>
+
+<p class="panel-subtitle">
+    Online source comparison for {{ uploaded_document.title }}
+</p>
+
+{% if online_error %}
+
+<div class="alert">{{ online_error }}</div>
+
+{% elif online_results %}
+
+<div class="result-card">
+    <div class="similarity-info">
+        <strong>Estimated Online Similarity</strong>
+        <span class="similarity-value">
+            {{ online_results.overall_similarity|default:0 }}%
+        </span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill"
+             data-width="{{ online_results.overall_similarity|default:0 }}">
+        </div>
+    </div>
+
+    <p class="notice">{{ online_results.message }}</p>
+</div>
+
+<h3 style="margin-top:25px;">Matching Online Sources</h3>
+
+{% for source in online_results.sources %}
+
+<div class="result-card">
+
+    <div class="similarity-info">
+        <strong>{{ source.title }}</strong>
+        <span class="similarity-value">{{ source.similarity }}%</span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill"
+             data-width="{{ source.similarity|default:0 }}">
+        </div>
+    </div>
+
+    <a class="source-link"
+       href="{{ source.url }}"
+       target="_blank"
+       rel="noopener noreferrer">
+        Visit Original Source ↗
+    </a>
+
+    {% for match in source.matched_passages %}
+
+    <div class="match-box">
+        <p class="match-heading">
+            Matching passage · {{ match.similarity }}%
+        </p>
+
+        {% if match.matches %}
+            {% for phrase in match.matches %}
+                <p class="match-text">
+                    {{ phrase.before_match }}<mark>{{ phrase.matched_text }}</mark>{{ phrase.after_match }}
+                </p>
+
+                <p class="match-source">
+                    <strong>Matching text on source:</strong>
+                    {{ phrase.source_text }}
+                </p>
+            {% endfor %}
+        {% else %}
+            <p class="match-text">{{ match.document_passage }}</p>
+        {% endif %}
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% empty %}
+<div class="empty">No matching online sources were found.</div>
+{% endfor %}
+
+<p class="notice">
+    Important: This is an estimated similarity score based on publicly indexed
+    webpages. It does not cover the entire internet or private academic
+    databases. Similarity alone does not prove plagiarism.
+</p>
+
+<div style="margin-top:18px;">
+    <a class="download-btn"
+       href="{% url 'download_report' uploaded_document.id %}">
+        ↓ Download Plagiarism Report
+    </a>
+</div>
+
+{% else %}
+
+<div class="empty">No online analysis results are available.</div>
+
+{% endif %}
+
+</section>
+{% endif %}
+
+<section class="panel" id="documents">
+
+<h3>My Uploaded Documents</h3>
+
+<p class="panel-subtitle">
+    Your previously uploaded PDF, DOCX and PPTX documents.
+</p>
+
+{% for document in documents %}
+
+<div class="document-item">
+    <div class="document-name">
+        <strong>📄 {{ document.title }}</strong>
+        <div class="document-date">
+            Uploaded: {{ document.uploaded_at|date:"d M Y, h:i A" }}
+        </div>
+    </div>
+
+    <span style="color:#6fe2b1;font-size:12px;">Saved</span>
+</div>
+
+{% empty %}
+
+<div class="empty">
+    No documents uploaded yet. Upload your first document!
+</div>
+
+{% endfor %}
+
+</section>
+
+<p class="notice" style="text-align:center;margin-top:30px;">
+    DocuMind AI · Intelligent Document Analysis Workspace
+</p>
+
+</main>
+
+<script>
+const input = document.getElementById("documentInput");
+const fileName = document.getElementById("fileName");
+const form = document.getElementById("uploadForm");
+const uploadButton = document.getElementById("uploadButton");
+
+const progressNumber = document.getElementById("progressNumber");
+const gaugeProgress = document.getElementById("gaugeProgress");
+const needle = document.getElementById("needle");
+const progressStatus = document.getElementById("progressStatus");
+
+const circumference = 314;
+
+let displayedProgress = 0;
+let targetProgress = 0;
+let gaugeAnimationFrame = null;
+let gaugeLastTime = null;
+let gaugeFinishedCallback = null;
+
+const millisecondsPerPercent = 35;
+
+function renderGauge(value) {
+    progressNumber.textContent = Math.round(value);
+
+    gaugeProgress.style.strokeDashoffset =
+        circumference - (circumference * value / 100);
+
+    const angle = -90 + (180 * value / 100);
+
+    needle.style.transform =
+        `translateX(-50%) rotate(${angle}deg)`;
+}
+
+function updateGauge(value, onFinished = null) {
+    targetProgress = Math.max(0, Math.min(100, value));
+
+    if (onFinished) {
+        gaugeFinishedCallback = onFinished;
+    }
+
+    if (gaugeAnimationFrame === null) {
+        gaugeLastTime = null;
+        gaugeAnimationFrame = requestAnimationFrame(animateGauge);
+    }
+}
+
+function animateGauge(timestamp) {
+    if (gaugeLastTime === null) {
+        gaugeLastTime = timestamp;
+    }
+
+    const elapsed = timestamp - gaugeLastTime;
+    gaugeLastTime = timestamp;
+
+    const maxStep = elapsed / millisecondsPerPercent;
+    const difference = targetProgress - displayedProgress;
+
+    if (Math.abs(difference) <= maxStep) {
+        displayedProgress = targetProgress;
+    } else {
+        displayedProgress += Math.sign(difference) * maxStep;
+    }
+
+    renderGauge(displayedProgress);
+
+    if (displayedProgress !== targetProgress) {
+        gaugeAnimationFrame = requestAnimationFrame(animateGauge);
+    } else {
+        gaugeAnimationFrame = null;
+        gaugeLastTime = null;
+
+        if (gaugeFinishedCallback) {
+            const callback = gaugeFinishedCallback;
+            gaugeFinishedCallback = null;
+            callback();
+        }
+    }
+}
+
+input.addEventListener("change", function() {
+    if (input.files.length > 0) {
+        const selectedFile = input.files[0];
+
+        fileName.textContent = selectedFile.name;
+
+        updateGauge(0);
+
+        progressStatus.textContent =
+            "Document selected. Ready to upload.";
+    } else {
+        fileName.textContent = "No file selected";
+    }
+});
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    if (!input.files.length) {
+        alert("Please select a document first.");
+        return;
+    }
+
+    const selectedFile = input.files[0];
+    const extension = selectedFile.name.split(".").pop().toLowerCase();
+
+    if (!["pdf", "docx", "pptx"].includes(extension)) {
+        alert("Only PDF, DOCX and PPTX files are allowed.");
+        return;
+    }
+
+    const formData = new FormData(form);
+    const xhr = new XMLHttpRequest();
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Uploading...";
+
+    progressStatus.textContent = "Starting upload...";
+
+    updateGauge(1);
+
+    xhr.open("POST", form.action || window.location.href);
+
+    xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+
+    xhr.upload.addEventListener("progress", function(event) {
+        if (event.lengthComputable) {
+            const percentage = (event.loaded / event.total) * 100;
+
+            updateGauge(Math.max(1, percentage));
+
+            progressStatus.textContent =
+                "Uploading document: " + Math.round(percentage) + "%";
+        }
+    });
+
+    xhr.upload.addEventListener("load", function() {
+        progressStatus.textContent =
+            "Upload complete! Checking document for plagiarism...";
+
+        uploadButton.textContent = "Analyzing document...";
+    });
+
+    xhr.addEventListener("load", function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+            updateGauge(100, function() {
+                progressStatus.textContent =
+                    "Analysis finished! Displaying results...";
+
+                document.open();
+                document.write(xhr.responseText);
+                document.close();
+
+                setTimeout(function() {
+                    const results = document.getElementById(
+                        "plagiarism-results"
+                    );
+
+                    if (results) {
+                        results.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start"
+                        });
+                    }
+                }, 300);
+            });
+        } else {
+            progressStatus.textContent =
+                "Upload failed. Please try again.";
+
+            uploadButton.disabled = false;
+            uploadButton.textContent = "Upload & Analyze Document";
+
+            alert("Server error: " + xhr.status);
+        }
+    });
+
+    xhr.addEventListener("error", function() {
+        progressStatus.textContent =
+            "Connection error. Please try again.";
+
+        uploadButton.disabled = false;
+        uploadButton.textContent = "Upload & Analyze Document";
+
+        alert("Unable to connect to the server.");
+    });
+
+    xhr.send(formData);
+});
+
+// Set similarity progress bars safely.
+document.querySelectorAll(".progress-fill[data-width]").forEach(function(bar) {
+    const value = Math.max(
+        0,
+        Math.min(100, Number(bar.dataset.width) || 0)
+    );
+
+    bar.style.width = value + "%";
+});
+</script>
+
+</body>
+</html>
